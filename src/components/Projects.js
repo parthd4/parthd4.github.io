@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronDown,
   faArrowUpRightFromSquare,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 
 import * as style from "../styles/components/Projects.module.css";
@@ -27,7 +28,90 @@ const splitParagraphs = (text) =>
     .map((p) => p.trim())
     .filter(Boolean);
 
-const ProjectCard = ({ project, id }) => {
+const ZoomImage = ({ src, alt, className, imgClassName, lazy, onZoom }) => (
+  <button
+    type="button"
+    className={`${style.zoom} ${className}`}
+    onClick={() => onZoom({ src, alt })}
+    aria-label={alt ? `View larger: ${alt}` : "View larger image"}
+  >
+    <img
+      className={imgClassName}
+      src={src}
+      alt={alt}
+      loading={lazy ? "lazy" : undefined}
+      decoding="async"
+    />
+  </button>
+);
+
+ZoomImage.propTypes = {
+  src: PropTypes.string.isRequired,
+  alt: PropTypes.string,
+  className: PropTypes.string,
+  imgClassName: PropTypes.string,
+  lazy: PropTypes.bool,
+  onZoom: PropTypes.func.isRequired,
+};
+
+ZoomImage.defaultProps = {
+  alt: "",
+  className: "",
+  imgClassName: "",
+  lazy: false,
+};
+
+const Lightbox = ({ image, onClose }) => {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (image && !dialog.open) dialog.showModal();
+    if (!image && dialog.open) dialog.close();
+  }, [image]);
+
+  return (
+    <dialog
+      ref={ref}
+      className={style.lightbox}
+      onClose={onClose}
+      aria-label={image && image.alt ? image.alt : "Enlarged image"}
+    >
+      {image && (
+        <>
+          {/* Transparent full-screen button behind the image, so clicking outside the image closes it */}
+          <button
+            type="button"
+            className={style.lightboxBackdrop}
+            onClick={onClose}
+            aria-label="Close"
+            tabIndex={-1}
+          />
+          <button
+            type="button"
+            className={style.lightboxClose}
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <FontAwesomeIcon icon={faXmark} />
+          </button>
+          <img className={style.lightboxImage} src={image.src} alt={image.alt} />
+        </>
+      )}
+    </dialog>
+  );
+};
+
+Lightbox.propTypes = {
+  image: PropTypes.shape({ src: PropTypes.string, alt: PropTypes.string }),
+  onClose: PropTypes.func.isRequired,
+};
+
+Lightbox.defaultProps = {
+  image: null,
+};
+
+const ProjectCard = ({ project, id, onZoom }) => {
   const [open, setOpen] = useState(false);
   const panelId = `project-panel-${id}`;
 
@@ -43,11 +127,11 @@ const ProjectCard = ({ project, id }) => {
     <li className={open ? `${style.card} ${style.cardOpen}` : style.card}>
       <div className={style.header}>
         {thumb && (
-          <img
+          <ZoomImage
             className={style.thumb}
             src={thumb}
-            alt={project.alt || ""}
-            decoding="async"
+            alt={project.alt}
+            onZoom={onZoom}
           />
         )}
         <div className={style.body}>
@@ -104,13 +188,14 @@ const ProjectCard = ({ project, id }) => {
               {detailImages.length > 0 && (
                 <div className={style.images}>
                   {detailImages.map((d) => (
-                    <img
-                      className={style.detailImage}
+                    <ZoomImage
+                      className={style.detailButton}
+                      imgClassName={style.detailImage}
                       key={d.src}
                       src={d.src}
-                      alt={d.alt || ""}
-                      loading="lazy"
-                      decoding="async"
+                      alt={d.alt}
+                      lazy
+                      onZoom={onZoom}
                     />
                   ))}
                 </div>
@@ -125,6 +210,7 @@ const ProjectCard = ({ project, id }) => {
 
 ProjectCard.propTypes = {
   id: PropTypes.number.isRequired,
+  onZoom: PropTypes.func.isRequired,
   project: PropTypes.shape({
     name: PropTypes.string.isRequired,
     description: PropTypes.string,
@@ -139,19 +225,24 @@ ProjectCard.propTypes = {
   }).isRequired,
 };
 
-const Projects = () => (
-  <>
-    <h2 className="sectionTitle" id="projects">
-      {data.Projects.title}
-    </h2>
-    <div className={style.content}>
-      <ul className={style.list}>
-        {data.Projects.projectList.map((p, i) => (
-          <ProjectCard project={p} id={i} key={p.name} />
-        ))}
-      </ul>
-    </div>
-  </>
-);
+const Projects = () => {
+  const [lightbox, setLightbox] = useState(null);
+
+  return (
+    <>
+      <h2 className="sectionTitle" id="projects">
+        {data.Projects.title}
+      </h2>
+      <div className={style.content}>
+        <ul className={style.list}>
+          {data.Projects.projectList.map((p, i) => (
+            <ProjectCard project={p} id={i} key={p.name} onZoom={setLightbox} />
+          ))}
+        </ul>
+      </div>
+      <Lightbox image={lightbox} onClose={() => setLightbox(null)} />
+    </>
+  );
+};
 
 export default Projects;
