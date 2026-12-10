@@ -25,21 +25,6 @@
   margin-bottom: 5px;
 }
 
-.skillContainer {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.skill {
-  font-size: 14px;
-  border: 1px solid #989494;
-  border-radius: 5px;
-  padding: 4px 8px;
-  margin-right: 3px;
-  text-align: center;
-  margin-bottom: 5px;
-}
-
 @media only screen and (max-width: 720px) {
   .container {
     flex-direction: column;
@@ -48,9 +33,5 @@
 
   .half {
     width: 100%;
-  }
-
-  .skill {
-    font-size: 12px;
   }
 }

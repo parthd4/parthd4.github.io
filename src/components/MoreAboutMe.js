@@ -1,6 +1,7 @@
 import React from "react";
 
 import * as style from "../styles/components/MoreAboutMe.module.css";
+import TagList from "./TagList";
 import data from "../data/data.json";
 
 const MoreAboutMe = () => (
@@ -26,13 +27,7 @@ const MoreAboutMe = () => (
       {data.skills.types.map((s, i) => (
         <div key={i}>
           <p className={style.skillLabel}>{s.name}</p>
-          <div className={style.skillContainer}>
-            {s.skills.split("; ").map((sk, ski) => (
-              <span key={ski} className={style.skill}>
-                {sk}
-              </span>
-            ))}
-          </div>
+          <TagList items={s.skills.split("; ")} />
         </div>
       ))}
       <p className="italic">{data.skills.misc}</p>

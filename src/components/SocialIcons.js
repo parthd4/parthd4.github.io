@@ -14,6 +14,7 @@ const SocialIcons = ({ vertical }) => (
       target="_blank"
       aria-label="Email"
       title="Email"
+      rel="noreferrer"
     >
       <FontAwesomeIcon className={style.icon} icon={faEnvelope} />
     </a>

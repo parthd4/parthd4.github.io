@@ -44,7 +44,7 @@ button {
   font-size: 18px;
 }
 
-button:hover, button:focus {
+button:hover, button:focus-visible {
   background-color: #507aa5;
 }
 

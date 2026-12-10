@@ -1,0 +1,20 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 14px;
+  border: 1px solid #989494;
+  border-radius: 5px;
+  padding: 4px 8px;
+  margin-right: 3px;
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+@media only screen and (max-width: 720px) {
+  .tag {
+    font-size: 12px;
+  }
+}

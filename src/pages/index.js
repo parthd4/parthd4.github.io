@@ -16,6 +16,7 @@ import Header from "../components/Header";
 import Intro from "../components/Intro";
 import MoreAboutMe from "../components/MoreAboutMe";
 import Experience from "../components/Experience";
+import Projects from "../components/Projects";
 import Footer from "../components/Footer";
 import MetaData from "../components/MetaData";
 
@@ -29,6 +30,7 @@ const IndexPage = () => (
         <Intro />
         <MoreAboutMe />
         <Experience />
+        <Projects />
       </div>
     </div>
     <Footer />

@@ -31,6 +31,9 @@ const Header = () => {
           <AnchorLink to="/#experience" className={style.anchorLink}>
             Experience
           </AnchorLink>
+          <AnchorLink to="/#projects" className={style.anchorLink}>
+            Projects
+          </AnchorLink>
           <button
             type="button"
             role="link"
